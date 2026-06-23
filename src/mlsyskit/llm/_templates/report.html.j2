@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mlsyskit — LLM experiment report</title>
+<style>
+:root {
+  --bg:       #ffffff; --bg2: #f8f7f4; --bg3: #f1efe9;
+  --text:     #1a1a18; --text2: #5c5b57; --text3: #8c8b85;
+  --border:   rgba(0,0,0,0.09); --border2: rgba(0,0,0,0.16);
+  --teal:     #1D9E75; --teal-bg: #e1f5ee; --teal-tx: #085041;
+  --blue:     #378ADD; --blue-bg: #e6f1fb; --blue-tx: #0c447c;
+  --amber:    #BA7517; --amber-bg: #faeeda; --amber-tx: #633806;
+  --red:      #E24B4A; --red-bg:  #fcebeb; --red-tx:  #501313;
+  --purple:   #7F77DD; --purple-bg:#eeedfe; --purple-tx:#3c3489;
+  --radius:   10px; --radius-sm: 6px;
+  --mono: "SF Mono","Fira Code","Fira Mono","Roboto Mono",monospace;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1c1a; --bg2:#242422; --bg3:#2a2a28;
+    --text:#e6e4dd; --text2:#b0ae a6; --text3:#6e6d68;
+    --border:rgba(255,255,255,0.09); --border2:rgba(255,255,255,0.16);
+    --teal-bg:#085041; --teal-tx:#9fe1cb;
+    --blue-bg:#0c447c; --blue-tx:#b5d4f4;
+    --amber-bg:#633806; --amber-tx:#fac775;
+    --red-bg:#501313; --red-tx:#f7c1c1;
+    --purple-bg:#3c3489; --purple-tx:#cecbf6;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+     background:var(--bg3);color:var(--text);font-size:14px;line-height:1.6}
+a{color:var(--blue);text-decoration:none}
+
+/* Header */
+.header{background:var(--bg);border-bottom:0.5px solid var(--border2);
+        padding:1.25rem 2rem;display:flex;align-items:center;
+        justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.header-left{display:flex;align-items:center;gap:14px}
+.logo{font-size:17px;font-weight:600;color:var(--text);letter-spacing:-.3px}
+.logo span{color:var(--teal)}
+.header-meta{font-size:12px;color:var(--text3)}
+
+/* Layout */
+.main{max-width:1200px;margin:0 auto;padding:1.5rem 2rem}
+
+/* Summary stats */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:1.5rem}
+.stat{background:var(--bg);border:0.5px solid var(--border);
+      border-radius:var(--radius);padding:.9rem 1rem}
+.stat-v{font-size:22px;font-weight:500;color:var(--text);display:block;line-height:1.2}
+.stat-v.green{color:var(--teal)}.stat-v.red{color:var(--red)}
+.stat-l{font-size:11px;color:var(--text3);margin-top:4px;display:block;
+        text-transform:uppercase;letter-spacing:.04em}
+
+/* Sections */
+.section{background:var(--bg);border:0.5px solid var(--border);
+         border-radius:var(--radius);margin-bottom:1rem;overflow:hidden}
+.section-head{padding:.7rem 1.25rem;border-bottom:0.5px solid var(--border);
+              display:flex;align-items:center;justify-content:space-between}
+.section-title{font-size:13px;font-weight:500;color:var(--text2)}
+.section-note{font-size:11px;color:var(--text3)}
+
+/* Tables */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{padding:.55rem 1.1rem;text-align:left;color:var(--text3);font-weight:400;
+   font-size:11px;text-transform:uppercase;letter-spacing:.05em;
+   border-bottom:0.5px solid var(--border);background:var(--bg2);
+   white-space:nowrap}
+td{padding:.6rem 1.1rem;border-bottom:0.5px solid var(--border);
+   color:var(--text);vertical-align:top}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg2)}
+.mono{font-family:var(--mono);font-size:11px}
+.truncate{max-width:280px;overflow:hidden;text-overflow:ellipsis;
+          white-space:nowrap;display:block}
+
+/* Badges */
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.badge-success{background:var(--teal-bg);color:var(--teal-tx)}
+.badge-error  {background:var(--red-bg); color:var(--red-tx)}
+.badge-running{background:var(--blue-bg);color:var(--blue-tx)}
+
+/* Tags */
+.tag{display:inline-block;background:var(--bg3);border:0.5px solid var(--border2);
+     border-radius:999px;font-size:11px;padding:1px 7px;color:var(--text2);margin:1px}
+
+/* Cost bar chart */
+.bar-row{display:flex;align-items:center;gap:10px;padding:.5rem 0;
+         border-bottom:0.5px solid var(--border)}
+.bar-row:last-child{border-bottom:none}
+.bar-label{font-size:12px;color:var(--text2);width:200px;flex-shrink:0;
+           white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{flex:1;background:var(--bg3);border-radius:999px;height:6px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;background:var(--teal)}
+.bar-val{font-size:12px;font-family:var(--mono);color:var(--text2);
+         width:80px;text-align:right;flex-shrink:0}
+
+/* Prompt/response preview */
+.prompt-box{background:var(--bg2);border-radius:var(--radius-sm);
+            padding:.6rem .9rem;font-family:var(--mono);font-size:11px;
+            color:var(--text2);white-space:pre-wrap;word-break:break-word;
+            max-height:80px;overflow:hidden;border:0.5px solid var(--border)}
+.response-box{background:var(--bg2);border-radius:var(--radius-sm);
+              padding:.6rem .9rem;font-size:12px;color:var(--text2);
+              white-space:pre-wrap;word-break:break-word;
+              max-height:80px;overflow:hidden;border:0.5px solid var(--border)}
+
+.empty{padding:2rem;text-align:center;color:var(--text3);font-size:13px}
+.num{font-family:var(--mono);font-size:12px}
+.right{text-align:right}
+@media(max-width:768px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .main{padding:1rem}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <span class="logo">mlsys<span>kit</span></span>
+    <span class="header-meta">LLM experiment report</span>
+  </div>
+  <span class="header-meta">Generated {{ generated_at }}</span>
+</div>
+
+<div class="main">
+
+  <!-- Summary stats row -->
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-v">{{ total }}</span>
+      <span class="stat-l">experiments</span>
+    </div>
+    <div class="stat">
+      <span class="stat-v green">{{ successful }}</span>
+      <span class="stat-l">successful</span>
+    </div>
+    <div class="stat">
+      <span class="stat-v {% if failed > 0 %}red{% endif %}">{{ failed }}</span>
+      <span class="stat-l">failed</span>
+    </div>
+    <div class="stat">
+      <span class="stat-v">${{ "%.4f"|format(total_cost) }}</span>
+      <span class="stat-l">total cost</span>
+    </div>
+    <div class="stat">
+      <span class="stat-v">{{ total_tokens | int | format_number }}</span>
+      <span class="stat-l">total tokens</span>
+    </div>
+  </div>
+
+  <!-- Cost by model -->
+  {% if by_model %}
+  <div class="section">
+    <div class="section-head">
+      <span class="section-title">Cost breakdown by model</span>
+      <span class="section-note">successful experiments only</span>
+    </div>
+    <div style="padding:.75rem 1.25rem">
+      {% set max_cost = by_model[0].cost if by_model else 1 %}
+      {% for row in by_model %}
+      <div class="bar-row">
+        <span class="bar-label">{{ row.model or "unknown" }}</span>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:{{ [(row.cost or 0) / (max_cost or 1) * 100, 2] | max }}%"></div>
+        </div>
+        <span class="bar-val">${{ "%.4f"|format(row.cost or 0) }}</span>
+        <span class="bar-val" style="color:var(--text3)">{{ row.calls }} call{{ 's' if row.calls != 1 else '' }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- All experiments table -->
+  <div class="section">
+    <div class="section-head">
+      <span class="section-title">All experiments</span>
+      <span class="section-note">{{ total }} total · most recent first</span>
+    </div>
+    {% if experiments %}
+    <table>
+      <thead>
+        <tr>
+          <th>name</th>
+          <th>model</th>
+          <th>status</th>
+          <th>prompt</th>
+          <th>response</th>
+          <th class="right">tokens in</th>
+          <th class="right">tokens out</th>
+          <th class="right">cost</th>
+          <th class="right">latency</th>
+          <th>tags</th>
+          <th>started</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for exp in experiments %}
+        {% set r = exp.response or {} %}
+        {% set p = exp.prompt or {} %}
+        <tr>
+          <td>
+            <strong>{{ exp.name }}</strong><br>
+            <span class="mono" style="color:var(--text3)">{{ exp.id[:8] }}…</span>
+          </td>
+          <td>
+            {% if exp.model %}
+              <span class="mono">{{ exp.model }}</span><br>
+              <span style="font-size:11px;color:var(--text3)">{{ exp.provider or '' }}</span>
+            {% else %}—{% endif %}
+          </td>
+          <td><span class="badge badge-{{ exp.status }}">{{ exp.status }}</span></td>
+          <td style="max-width:200px">
+            {% if p.template %}
+              <span class="truncate mono" style="font-size:11px;color:var(--text2)" title="{{ p.template }}">{{ p.template }}</span>
+            {% else %}—{% endif %}
+          </td>
+          <td style="max-width:220px">
+            {% if r.content %}
+              <span class="truncate" style="font-size:12px;color:var(--text2)" title="{{ r.content }}">{{ r.content }}</span>
+            {% else %}
+              {% if exp.error %}<span style="color:var(--red);font-size:11px">{{ exp.error[:60] }}</span>{% else %}—{% endif %}
+            {% endif %}
+          </td>
+          <td class="right num">{{ r.input_tokens or '—' }}</td>
+          <td class="right num">{{ r.output_tokens or '—' }}</td>
+          <td class="right num">
+            {% if r.cost_usd is not none and r.cost_usd is not none %}
+              ${{ "%.5f"|format(r.cost_usd) }}
+            {% else %}—{% endif %}
+          </td>
+          <td class="right num">
+            {% if exp.latency_ms %}{{ "%.0f"|format(exp.latency_ms) }}ms{% else %}—{% endif %}
+          </td>
+          <td>
+            {% for t in exp.tags or [] %}<span class="tag">{{ t }}</span>{% endfor %}
+          </td>
+          <td style="color:var(--text3);font-size:11px;white-space:nowrap">
+            {{ exp.started_at[:16].replace('T',' ') if exp.started_at else '—' }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">No experiments recorded yet.</p>
+    {% endif %}
+  </div>
+
+  <!-- Compare prompt templates if 2+ experiments -->
+  {% if experiments | length >= 2 %}
+  <div class="section">
+    <div class="section-head">
+      <span class="section-title">Prompt comparison</span>
+      <span class="section-note">template used in each experiment</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>experiment</th>
+          <th>model</th>
+          <th>prompt template</th>
+          <th class="right">cost</th>
+          <th class="right">latency</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for exp in experiments %}
+        {% set r = exp.response or {} %}
+        {% set p = exp.prompt or {} %}
+        <tr>
+          <td><strong>{{ exp.name }}</strong></td>
+          <td><span class="mono">{{ exp.model or '—' }}</span></td>
+          <td>
+            {% if p.template %}
+              <div class="prompt-box">{{ p.template }}</div>
+            {% else %}—{% endif %}
+          </td>
+          <td class="right num">
+            {% if r.cost_usd is not none %}${{ "%.5f"|format(r.cost_usd) }}{% else %}—{% endif %}
+          </td>
+          <td class="right num">
+            {% if exp.latency_ms %}{{ "%.0f"|format(exp.latency_ms) }}ms{% else %}—{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+</div><!-- /main -->
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mlsyskit — experiment report</title>
+<style>
+  :root {
+    --bg: #ffffff; --bg2: #f8f7f4; --bg3: #f1efe8;
+    --text: #1a1a18; --text2: #5f5e5a; --text3: #888780;
+    --border: rgba(0,0,0,0.10); --border2: rgba(0,0,0,0.18);
+    --teal: #1D9E75; --teal-bg: #E1F5EE; --teal-text: #085041;
+    --blue: #378ADD; --blue-bg: #E6F1FB; --blue-text: #0C447C;
+    --amber: #BA7517; --amber-bg: #FAEEDA; --amber-text: #633806;
+    --red-bg: #FCEBEB; --red-text: #501313; --red: #E24B4A;
+    --radius: 10px; --radius-sm: 6px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1c; --bg2: #252523; --bg3: #2c2c2a;
+      --text: #e8e6df; --text2: #b4b2a9; --text3: #6f6e69;
+      --border: rgba(255,255,255,0.10); --border2: rgba(255,255,255,0.18);
+      --teal-bg: #085041; --teal-text: #9FE1CB;
+      --blue-bg: #0C447C; --blue-text: #B5D4F4;
+      --amber-bg: #633806; --amber-text: #FAC775;
+      --red-bg: #501313; --red-text: #F7C1C1;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+         background: var(--bg3); color: var(--text); font-size: 14px; line-height: 1.6; }
+  .header { background: var(--bg); border-bottom: 0.5px solid var(--border);
+            padding: 1.5rem 2rem; display: flex; align-items: baseline; gap: 1rem; }
+  .header h1 { font-size: 18px; font-weight: 500; }
+  .header p  { font-size: 13px; color: var(--text3); }
+  .main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 2rem; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+  .stat  { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius);
+           padding: 1rem 1.25rem; }
+  .stat-v { font-size: 24px; font-weight: 500; color: var(--text); display: block; }
+  .stat-l { font-size: 12px; color: var(--text3); margin-top: 3px; display: block; }
+  .section { background: var(--bg); border: 0.5px solid var(--border);
+             border-radius: var(--radius); margin-bottom: 1rem; overflow: hidden; }
+  .section-head { padding: .75rem 1.25rem; border-bottom: 0.5px solid var(--border);
+                  font-size: 13px; font-weight: 500; color: var(--text2);
+                  display: flex; align-items: center; gap: 8px; }
+  .section-head span { font-weight: 400; color: var(--text3); font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { padding: .6rem 1.25rem; text-align: left; color: var(--text3);
+       font-weight: 400; font-size: 12px; border-bottom: 0.5px solid var(--border);
+       background: var(--bg2); white-space: nowrap; }
+  td { padding: .65rem 1.25rem; border-bottom: 0.5px solid var(--border);
+       color: var(--text); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--bg2); }
+  .badge { display: inline-block; font-size: 11px; padding: 2px 8px;
+           border-radius: 999px; font-weight: 400; white-space: nowrap; }
+  .badge-completed { background: var(--teal-bg); color: var(--teal-text); }
+  .badge-failed    { background: var(--red-bg);  color: var(--red-text);  }
+  .badge-running   { background: var(--blue-bg); color: var(--blue-text); }
+  .mono { font-family: "SF Mono", "Fira Code", monospace; font-size: 12px; }
+  .empty { padding: 2rem; text-align: center; color: var(--text3); font-size: 13px; }
+  .tag-pill { display: inline-block; background: var(--bg3); border: 0.5px solid var(--border2);
+              border-radius: 999px; font-size: 11px; padding: 1px 7px;
+              color: var(--text2); margin: 1px; }
+  .metric-val { font-weight: 500; font-family: "SF Mono", "Fira Code", monospace; font-size: 12px; }
+  .compare-table td:not(:first-child) { text-align: center; }
+  .compare-table th:not(:first-child) { text-align: center; }
+  .diff-row td { background: var(--amber-bg) !important; }
+  @media (max-width: 700px) { .stats { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>mlsyskit</h1>
+  <p>experiment report · generated {{ generated_at }}</p>
+</div>
+
+<div class="main">
+
+  <!-- Summary stats -->
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-v">{{ total_runs }}</span>
+      <span class="stat-l">total runs</span>
+    </div>
+    <div class="stat">
+      <span class="stat-v" style="color:var(--teal)">{{ completed_runs }}</span>
+      <span class="stat-l">completed</span>
+    </div>
+    <div class="stat">
+      <span class="stat-v" style="color:var(--red)">{{ failed_runs }}</span>
+      <span class="stat-l">failed</span>
+    </div>
+    <div class="stat">
+      <span class="stat-v">{{ unique_metrics }}</span>
+      <span class="stat-l">unique metrics tracked</span>
+    </div>
+  </div>
+
+  <!-- Runs table -->
+  <div class="section">
+    <div class="section-head">All runs <span>{{ total_runs }} total · sorted by most recent</span></div>
+    {% if runs %}
+    <table>
+      <thead>
+        <tr>
+          <th>name</th>
+          <th>status</th>
+          <th>duration</th>
+          <th>tags</th>
+          {% for m in all_metric_keys %}<th>{{ m }}</th>{% endfor %}
+          <th>started</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for run in runs %}
+        <tr>
+          <td><strong>{{ run.name }}</strong><br>
+              <span class="mono" style="color:var(--text3);font-size:11px">{{ run.id[:8] }}...</span>
+          </td>
+          <td><span class="badge badge-{{ run.status }}">{{ run.status }}</span></td>
+          <td>
+            {% if run.duration_s is not none %}
+              {% if run.duration_s < 60 %}
+                {{ "%.1f"|format(run.duration_s) }}s
+              {% else %}
+                {{ "%.1f"|format(run.duration_s / 60) }}m
+              {% endif %}
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% for t in run.tags %}
+              <span class="tag-pill">{{ t }}</span>
+            {% endfor %}
+          </td>
+          {% for m in all_metric_keys %}
+          <td>
+            {% if m in run.metrics %}
+              <span class="metric-val">{{ "%.4f"|format(run.metrics[m]) }}</span>
+            {% else %}—{% endif %}
+          </td>
+          {% endfor %}
+          <td style="color:var(--text3);font-size:12px">
+            {{ run.started_at[:19].replace("T"," ") if run.started_at else "—" }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">No runs recorded yet.</p>
+    {% endif %}
+  </div>
+
+  <!-- Params comparison -->
+  {% if compare_runs %}
+  <div class="section">
+    <div class="section-head">Parameters <span>differences highlighted in amber</span></div>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>parameter</th>
+          {% for r in compare_runs %}<th>{{ r.name }}</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for key in all_param_keys %}
+        {% set vals = compare_runs | map(attribute='params') | map(attribute=key, default='—') | list %}
+        {% set is_diff = vals | unique | list | length > 1 %}
+        <tr {% if is_diff %}class="diff-row"{% endif %}>
+          <td class="mono">{{ key }}</td>
+          {% for r in compare_runs %}
+          <td class="mono">{{ r.params.get(key, '—') }}</td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Metrics comparison -->
+  <div class="section">
+    <div class="section-head">Metrics <span>final values per run</span></div>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>metric</th>
+          {% for r in compare_runs %}<th>{{ r.name }}</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for key in all_metric_keys %}
+        <tr>
+          <td class="mono">{{ key }}</td>
+          {% for r in compare_runs %}
+          <td>
+            {% if key in r.metrics %}
+              <span class="metric-val">{{ "%.4f"|format(r.metrics[key]) }}</span>
+            {% else %}—{% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+</div>
+</body>
+</html>

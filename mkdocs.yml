@@ -1,0 +1,66 @@
+site_name: mlsyskit
+site_description: Local-first LLM development toolkit. Track, monitor, and evaluate your LLM experiments — no cloud required.
+site_url: https://mlsyskit.dev
+repo_url: https://github.com/yourusername/mlsyskit
+repo_name: mlsyskit
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - content.code.copy
+    - content.code.annotate
+
+plugins:
+  - search
+
+markdown_extensions:
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - admonition
+  - pymdownx.details
+  - pymdownx.inlinehilite
+  - attr_list
+  - def_list
+
+nav:
+  - Home: index.md
+  - Getting started: getting-started.md
+  - Modules:
+      - LLM Tracker:
+          - Overview: llm/tracker/index.md
+          - API reference: llm/tracker/api.md
+          - Examples: llm/tracker/examples.md
+      - Dataset manager: llm/datasets/index.md
+      - Guard:
+          - Overview: llm/guard/index.md
+          - API reference: llm/guard/api.md
+          - Examples: llm/guard/examples.md
+      - Quality monitor: llm/monitor/index.md
+      - Eval suite: llm/evals/index.md
+      - LLM cards: llm/cards/index.md
+  - Guides:
+      - Getting started: getting-started.md
+      - Comparing prompt versions: guides/comparing-prompts.md
+      - Tracking costs: guides/cost-tracking.md
+      - Production checklist: guides/production-checklist.md
+  - Changelog: changelog.md
