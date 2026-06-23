@@ -1,0 +1,21 @@
+﻿<svg width="460" height="220" viewBox="0 0 460 220" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .bg { fill: #f7f7f7; }
+    .bar { fill: #2f80ed; }
+    .bar-secondary { fill: #56ccf2; }
+    .label { font: 13px Inter, Arial, sans-serif; fill: #111827; }
+    .value { font: 12px Inter, Arial, sans-serif; fill: #111827; }
+    .title { font: 16px Inter, Arial, sans-serif; fill: #111827; font-weight: 700; }
+    .axis { stroke: #d1d5db; stroke-width: 1; }
+  </style>
+  <rect width="460" height="220" rx="20" fill="#ffffff"/>
+  <rect x="20" y="20" width="420" height="180" rx="16" class="bg"/>
+  <text x="40" y="52" class="title">Example LLM cost comparison</text>
+  <line x1="40" y1="70" x2="420" y2="70" class="axis" />
+  <text x="40" y="108" class="label">GPT-4o</text>
+  <rect x="140" y="96" width="250" height="28" rx="12" class="bar" />
+  <text x="406" y="116" class="value">$0.012 / call</text>
+  <text x="40" y="158" class="label">GPT-4o-mini</text>
+  <rect x="140" y="146" width="70" height="28" rx="12" class="bar-secondary" />
+  <text x="226" y="166" class="value">$0.003 / call</text>
+</svg>
